@@ -1,0 +1,47 @@
+.migrate-results-list {
+  margin: 0.5rem 0 0 1rem;
+  padding-left: 1rem;
+}
+
+.alert .error {
+  color: var(--error, #cf222e);
+}
+
+.checkbox-item.disabled {
+  opacity: 0.6;
+}
+
+.popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.popup-box {
+  background: var(--surface, #fff);
+  border-radius: 8px;
+  padding: 1.5rem;
+  max-width: 360px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.popup-title {
+  margin: 0 0 0.75rem 0;
+  font-size: 1.25rem;
+  color: var(--success, #1a7f37);
+}
+
+.popup-message {
+  margin: 0 0 1.25rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--text, #24292f);
+}
+
+.popup-box .btn {
+  width: 100%;
+}

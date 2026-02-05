@@ -1,0 +1,23 @@
+ul { list-style: none; padding: 0; margin: 0 0 0.75rem 0; }
+li { display: flex; align-items: center; gap: 0.75rem; padding: 0.4rem 0; border-bottom: 1px solid #e1e4e8; }
+li:last-child { border-bottom: none; }
+
+/* Stepper: horizontal, one panel at a time (coral/red active, gray pending) */
+.create-wizard { max-width: 56rem; }
+.create-stepper { background: #f6f8fa; border-radius: 8px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; }
+.create-stepper-inner { display: flex; align-items: flex-start; justify-content: flex-start; flex-wrap: wrap; gap: 0; }
+.create-stepper-step { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.create-stepper-step.clickable { cursor: pointer; }
+.create-stepper-label { font-size: 0.8125rem; font-weight: 500; color: #57606a; }
+.create-stepper-step.active .create-stepper-label { color: #24292f; font-weight: 700; }
+.create-stepper-step.completed .create-stepper-label { color: #24292f; }
+.create-stepper-check-inline { color: #1a7f37; font-weight: 600; }
+.create-stepper-step.completed .create-stepper-label .create-stepper-check-inline { color: #1a7f37; }
+.create-stepper-optional { font-weight: 400; color: #57606a; }
+.create-stepper-circle { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: #eaeef2; border: 2px solid #d0d7de; color: #57606a; display: flex; align-items: center; justify-content: center; font-size: 0.875rem; font-weight: 700; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+.create-stepper-circle.active { background: #e85d52; border-color: #e85d52; color: #fff; }
+.create-stepper-circle.completed { background: #e85d52; border-color: #e85d52; color: #fff; }
+.create-stepper-connector { flex: 1; min-width: 2rem; max-width: 4rem; height: 3px; background: #d0d7de; margin: 1rem 0.5rem 0; align-self: flex-start; transition: background 0.2s; }
+.create-stepper-connector.filled { background: #e85d52; }
+.create-step-panel { min-height: 12rem; }
+.create-panel-content { margin-bottom: 0; }

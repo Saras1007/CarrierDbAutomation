@@ -1,0 +1,291 @@
+<h1>Create New Carrier</h1>
+<p class="subtitle">Connect, then complete each step. One step is shown at a time.</p>
+
+<!-- Before connect: only connection form -->
+<div *ngIf="!showCarrierForm" class="form-section step-card create-step-connection">
+  <div class="step-header">
+    <span class="step-badge step-badge-0">Connection</span>
+  </div>
+  <p class="form-hint">Select environment and enter DB credentials. Credentials are never stored—they are only used for this connection.</p>
+  <div class="form-row">
+    <label>Environment</label>
+    <select [(ngModel)]="selectedEnv" [disabled]="connectLoading">
+      <option value="">Select environment</option>
+      <option *ngFor="let e of environments" [value]="e.id">{{ e.label }}</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label>DB Username (entered by you, not stored)</label>
+    <input type="text" [(ngModel)]="username" placeholder="MongoDB username" autocomplete="off" [disabled]="connectLoading">
+  </div>
+  <div class="form-row">
+    <label>DB Password (entered by you, not stored)</label>
+    <input type="password" [(ngModel)]="password" placeholder="MongoDB password" autocomplete="new-password" [disabled]="connectLoading">
+  </div>
+  <button type="button" class="btn btn-primary" [disabled]="connectLoading" (click)="connect()">
+    <span *ngIf="!connectLoading">Connect</span>
+    <span *ngIf="connectLoading" class="btn-loading">Connecting…</span>
+  </button>
+  <p *ngIf="connectMessage" class="alert" [ngClass]="connectError ? 'alert-error' : 'alert-success'">{{ connectMessage }}</p>
+</div>
+
+<!-- After connect: stepper + single step panel -->
+<div *ngIf="showCarrierForm" class="create-wizard">
+  <!-- Horizontal stepper (like reference: labels above, circles below, connectors) -->
+  <div class="create-stepper">
+    <div class="create-stepper-inner">
+      <div class="create-stepper-step completed clickable" (click)="goToStep(1)">
+        <span class="create-stepper-label">Connection <span class="create-stepper-check-inline">✓</span></span>
+        <div class="create-stepper-circle completed"><span>✓</span></div>
+      </div>
+      <div class="create-stepper-connector filled"></div>
+      <div class="create-stepper-step" [class.active]="activeStepIndex === 1" [class.completed]="createdCarrierId" (click)="createdCarrierId && goToStep(1)" [class.clickable]="createdCarrierId">
+        <span class="create-stepper-label">Create Carrier</span>
+        <div class="create-stepper-circle" [class.active]="activeStepIndex === 1 && !createdCarrierId" [class.completed]="createdCarrierId">
+          <span *ngIf="!createdCarrierId">1</span>
+          <span *ngIf="createdCarrierId" class="create-stepper-check-inline">✓</span>
+        </div>
+      </div>
+      <div class="create-stepper-connector" [class.filled]="createdCarrierId"></div>
+      <div class="create-stepper-step" [class.active]="activeStepIndex === 2" [class.completed]="step2Message && !step2Error" (click)="createdCarrierId && goToStep(2)" [class.clickable]="createdCarrierId">
+        <span class="create-stepper-label">Service Levels</span>
+        <div class="create-stepper-circle" [class.active]="activeStepIndex === 2" [class.completed]="step2Message && !step2Error">
+          <span *ngIf="!(step2Message && !step2Error)">2</span>
+          <span *ngIf="step2Message && !step2Error" class="create-stepper-check-inline">✓</span>
+        </div>
+      </div>
+      <div class="create-stepper-connector" [class.filled]="step2Message && !step2Error"></div>
+      <div class="create-stepper-step" [class.active]="activeStepIndex === 3" [class.completed]="step3EntityFormExists === true || (step3Message && !step3Error)" (click)="createdCarrierId && goToStep(3)" [class.clickable]="createdCarrierId">
+        <span class="create-stepper-label">Entity Form <span class="create-stepper-optional">(optional)</span></span>
+        <div class="create-stepper-circle" [class.active]="activeStepIndex === 3" [class.completed]="step3EntityFormExists === true || (step3Message && !step3Error)">
+          <span *ngIf="step3EntityFormExists !== true && !(step3Message && !step3Error)">3</span>
+          <span *ngIf="step3EntityFormExists === true || (step3Message && !step3Error)" class="create-stepper-check-inline">✓</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Single visible panel -->
+  <div class="create-step-panel">
+    <!-- Step 1: Create Carrier -->
+    <div *ngIf="activeStepIndex === 1" class="form-section step-card create-panel-content">
+      <h3 class="step-title">Create Carrier (Tms_Carrier)</h3>
+      <p class="form-hint">Fill carrier details. After saving you will get a carrier _id for the next step.</p>
+      <div class="form-row">
+        <label>Display Name *</label>
+        <input type="text" [(ngModel)]="displayName" required placeholder="e.g. FedEx">
+      </div>
+      <div class="form-row">
+        <label>System Name *</label>
+        <input type="text" [(ngModel)]="systemName" required placeholder="e.g. FedEx">
+      </div>
+      <div class="form-row">
+        <label>Description</label>
+        <input type="text" [(ngModel)]="description" placeholder="Same as display name if blank">
+      </div>
+      <div class="form-row">
+        <label>SCAC (optional)</label>
+        <input type="text" [(ngModel)]="scac" placeholder="e.g. FDEG">
+      </div>
+      <div class="form-row">
+        <label>Carrier Type *</label>
+        <select [(ngModel)]="carrierType">
+          <option value="PARCEL">Parcel</option>
+          <option value="LTL">LTL</option>
+          <option value="TL">TL</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Metadata – Account Form *</label>
+        <input type="text" [(ngModel)]="accountForm" required placeholder="e.g. Tms.Carrier.Fedex.Account">
+      </div>
+      <div class="form-row">
+        <label>Website (optional)</label>
+        <input type="url" [(ngModel)]="website" placeholder="https://...">
+      </div>
+      <div class="form-row">
+        <label>Logo URL (optional)</label>
+        <input type="text" [(ngModel)]="logoUrl" placeholder="carrier-generic.png">
+      </div>
+      <div class="form-row">
+        <label>Default Label Type</label>
+        <select [(ngModel)]="defaultLabelType">
+          <option value="PDF">PDF</option>
+          <option value="ZPL">ZPL</option>
+        </select>
+      </div>
+      <h4 class="form-subsection">Carrier Settings</h4>
+      <div class="settings-toggles">
+        <label class="toggle-item"><input type="checkbox" [(ngModel)]="carrierSettings.enableRateShop"> Enable Rate Shop</label>
+        <label class="toggle-item"><input type="checkbox" [(ngModel)]="carrierSettings.enableCustomTrackingNumber"> Enable Custom Tracking Number</label>
+        <label class="toggle-item"><input type="checkbox" [(ngModel)]="carrierSettings.enableCustomRates"> Enable Custom Rates</label>
+        <label class="toggle-item"><input type="checkbox" [(ngModel)]="carrierSettings.enableInternational"> Enable International</label>
+        <label class="toggle-item"><input type="checkbox" [(ngModel)]="carrierSettings.enableTracking"> Enable Tracking</label>
+        <label class="toggle-item"><input type="checkbox" [(ngModel)]="carrierSettings.enableSpotQuote"> Enable Spot Quote</label>
+        <label class="toggle-item"><input type="checkbox" [(ngModel)]="carrierSettings.enableFreightAudit"> Enable Freight Audit</label>
+        <label class="toggle-item"><input type="checkbox" [(ngModel)]="carrierSettings.enabelShipmentCancel"> Enable Shipment Cancel</label>
+        <label class="toggle-item"><input type="checkbox" [(ngModel)]="carrierSettings.enableAccounts"> Enable Accounts</label>
+      </div>
+      <div class="form-row">
+        <label>Tracking URL (optional)</label>
+        <input type="text" [(ngModel)]="carrierSettings.trackingUrl" placeholder="e.g. https://...tracknumbers={tracking_number}">
+      </div>
+      <h4 class="form-subsection">Companies (optional)</h4>
+      <div class="form-row">
+        <div class="checkbox-list">
+          <label *ngFor="let c of companies" class="checkbox-item">
+            <input type="checkbox" [checked]="selectedCompanyIds.includes(c.id)" (change)="toggleCompany(c.id)">
+            <span>{{ c.displayName }}</span>
+          </label>
+        </div>
+      </div>
+      <h4 class="form-subsection">Special Services (optional)</h4>
+      <div class="form-row">
+        <div class="checkbox-list">
+          <label *ngFor="let s of specialServices" class="checkbox-item">
+            <input type="checkbox" [checked]="selectedSpecialServiceSystemNames.includes(s.systemName)" (change)="toggleSpecialService(s.systemName)">
+            <span>{{ s.displayName }}</span>
+          </label>
+        </div>
+      </div>
+      <p *ngIf="resultMessage" class="alert" [ngClass]="resultError ? 'alert-error' : 'alert-success'">{{ resultMessage }}</p>
+      <button type="button" class="btn btn-primary" [disabled]="submitDisabled || step1Loading" (click)="submit()">
+        <span *ngIf="!step1Loading">Create Carrier</span>
+        <span *ngIf="step1Loading" class="btn-loading">Creating…</span>
+      </button>
+    </div>
+
+    <!-- Step 2: Add Service Levels -->
+    <div *ngIf="activeStepIndex === 2" class="form-section step-card create-panel-content">
+      <h3 class="step-title">Add Service Levels (Tms_CarrierServiceLevel)</h3>
+      <p class="form-hint">Carrier _id from Step 1 is pre-filled. Add one or more service levels.</p>
+      <div class="form-row">
+        <label>Carrier _id (from Step 1) *</label>
+        <input type="text" [(ngModel)]="step2CarrierId" placeholder="e.g. 62994eb6b82d83820b0dea5e">
+      </div>
+      <h4 class="form-subsection">Service level rows</h4>
+      <ul class="sl-list">
+        <li *ngFor="let sl of serviceLevels; let i = index" class="sl-row">
+          <span class="sl-summary">{{ sl.displayName }} – {{ sl.systemCode }} ({{ sl.serviceLevelType }}) {{ sl.default ? '(Default)' : '' }}</span>
+          <button type="button" class="btn btn-secondary" (click)="removeServiceLevel(i)">Remove</button>
+        </li>
+      </ul>
+      <div class="sl-add">
+        <div class="form-row">
+          <label>Display Name *</label>
+          <input type="text" [(ngModel)]="newSlDisplayName" placeholder="e.g. FedEx Freight Priority">
+        </div>
+        <div class="form-row">
+          <label>Description (optional)</label>
+          <input type="text" [(ngModel)]="newSlDescription" placeholder="Same as display name if blank">
+        </div>
+        <div class="form-row">
+          <label>System Code *</label>
+          <input type="text" [(ngModel)]="newSlSystemCode" placeholder="e.g. FEDEX_FREIGHT_PRIORITY">
+        </div>
+        <div class="form-row">
+          <label>Carrier Reference *</label>
+          <input type="text" [(ngModel)]="newSlCarrierReference" placeholder="e.g. FEDEX_FREIGHT_PRIORITY">
+        </div>
+        <div class="form-row form-row-inline">
+          <label>Service Level Type</label>
+          <select [(ngModel)]="newSlServiceLevelType">
+            <option value="LTL">LTL</option>
+            <option value="TL">TL</option>
+            <option value="PARCEL">Parcel</option>
+          </select>
+          <label class="checkbox-inline"><input type="checkbox" [(ngModel)]="newSlDefault"> Default</label>
+        </div>
+        <button type="button" class="btn btn-secondary" (click)="addServiceLevel()">Add service level</button>
+      </div>
+      <p *ngIf="step2Message" class="alert" [ngClass]="step2Error ? 'alert-error' : 'alert-success'">{{ step2Message }}</p>
+      <button type="button" class="btn btn-primary" [disabled]="step2SubmitDisabled || step2Loading" (click)="submitStep2()">
+        <span *ngIf="!step2Loading">Save Service Levels</span>
+        <span *ngIf="step2Loading" class="btn-loading">Saving…</span>
+      </button>
+    </div>
+
+    <!-- Step 3: Entity Form (optional) -->
+    <div *ngIf="activeStepIndex === 3" class="form-section step-card create-panel-content">
+      <h3 class="step-title">Entity Form (Tms_EntityForm) – optional</h3>
+      <p class="form-hint">Uses Metadata – Account Form from Step 1 as SystemName. If an entity form already exists, you can skip. Otherwise create one.</p>
+
+      <div *ngIf="step3EntityFormExists === null">
+        <p class="form-hint">System name to check: <strong>{{ accountForm || '(from Step 1)' }}</strong></p>
+        <button type="button" class="btn btn-secondary" [disabled]="step3CheckLoading" (click)="checkEntityForm()">
+          <span *ngIf="!step3CheckLoading">Check if Entity Form exists</span>
+          <span *ngIf="step3CheckLoading" class="btn-loading">Checking…</span>
+        </button>
+      </div>
+
+      <div *ngIf="step3EntityFormExists === true">
+        <p class="alert alert-success">Entity form already exists for this System Name. No need to add.</p>
+      </div>
+
+      <div *ngIf="step3EntityFormExists === false">
+        <h4 class="form-subsection">Create new Entity Form</h4>
+        <div class="form-row">
+          <label>Name *</label>
+          <input type="text" [(ngModel)]="entityFormName" required placeholder="e.g. Fed ex account">
+        </div>
+        <div class="form-row">
+          <label>System Name *</label>
+          <input type="text" [(ngModel)]="entityFormSystemName" required placeholder="e.g. Tms.Carrier.Fedex.Account">
+        </div>
+        <div class="form-row">
+          <label>Description (optional)</label>
+          <input type="text" [(ngModel)]="entityFormDescription" placeholder="e.g. Fedex">
+        </div>
+        <h4 class="form-subsection">Form fields (dynamic)</h4>
+        <ul class="sl-list">
+          <li *ngFor="let f of entityFormFields; let i = index" class="sl-row">
+            <span class="sl-summary">{{ f.displayName }} ({{ f.systemName }}) – {{ f.fieldType }} {{ f.required ? 'required' : '' }}</span>
+            <button type="button" class="btn btn-secondary" (click)="removeEntityFormField(i)">Remove</button>
+          </li>
+        </ul>
+        <div class="sl-add">
+          <div class="form-row">
+            <label>Field System Name *</label>
+            <input type="text" [(ngModel)]="newEfSystemName" placeholder="e.g. AccountNumber">
+          </div>
+          <div class="form-row">
+            <label>Field Display Name *</label>
+            <input type="text" [(ngModel)]="newEfDisplayName" placeholder="e.g. Account number">
+          </div>
+          <div class="form-row">
+            <label>Description (optional)</label>
+            <input type="text" [(ngModel)]="newEfDescription" placeholder="Field description">
+          </div>
+          <div class="form-row form-row-inline">
+            <label>Field type</label>
+            <select [(ngModel)]="newEfFieldType">
+              <option value="input">input</option>
+              <option value="password">password</option>
+              <option value="dropdown">dropdown</option>
+            </select>
+            <label class="checkbox-inline"><input type="checkbox" [(ngModel)]="newEfRequired"> Required</label>
+            <label class="checkbox-inline"><input type="checkbox" [(ngModel)]="newEfActive"> Active</label>
+          </div>
+          <div class="form-row form-row-inline">
+            <label>Placeholder</label>
+            <input type="text" [(ngModel)]="newEfPlaceholder" placeholder="Placeholder">
+            <label>Default value</label>
+            <input type="text" [(ngModel)]="newEfDefaultValue" placeholder="Default">
+          </div>
+          <div class="form-row">
+            <label>Display order</label>
+            <input type="number" [(ngModel)]="newEfDisplayOrder" min="1">
+          </div>
+          <button type="button" class="btn btn-secondary" (click)="addEntityFormField()">Add form field</button>
+        </div>
+        <p *ngIf="step3Message" class="alert" [ngClass]="step3Error ? 'alert-error' : 'alert-success'">{{ step3Message }}</p>
+        <button type="button" class="btn btn-primary" [disabled]="step3CreateLoading" (click)="submitStep3()">
+          <span *ngIf="!step3CreateLoading">Create Entity Form</span>
+          <span *ngIf="step3CreateLoading" class="btn-loading">Creating…</span>
+        </button>
+      </div>
+
+      <p *ngIf="step3EntityFormExists === null && step3Message" class="alert" [ngClass]="step3Error ? 'alert-error' : 'alert-success'">{{ step3Message }}</p>
+    </div>
+  </div>
+</div>

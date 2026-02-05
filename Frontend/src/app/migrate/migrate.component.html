@@ -1,0 +1,83 @@
+<h1>Migration</h1>
+<p class="subtitle">Copy a carrier (and its service levels) from source DB to target DB. Enter DB credentials in the UI—they are never stored and are only used for this request.</p>
+
+<div class="form-section step-card">
+  <div class="step-header">
+    <span class="step-badge step-badge-0">Source</span>
+    <h3 class="step-title">Source environment</h3>
+  </div>
+  <div class="form-row">
+    <label>Source Environment</label>
+    <select [(ngModel)]="sourceEnv">
+      <option value="">Select environment</option>
+      <option *ngFor="let e of environments" [value]="e.id">{{ e.label }}</option>
+    </select>
+  </div>
+  <div class="form-row">
+    <label>DB Username (entered by you, not stored)</label>
+    <input type="text" [(ngModel)]="sourceUsername" placeholder="MongoDB username" autocomplete="off">
+  </div>
+  <div class="form-row">
+    <label>DB Password (entered by you, not stored)</label>
+    <input type="password" [(ngModel)]="sourcePassword" placeholder="MongoDB password" autocomplete="new-password">
+  </div>
+</div>
+
+<div class="form-section step-card">
+  <div class="step-header">
+    <span class="step-badge step-badge-1">Carrier</span>
+    <h3 class="step-title">Carrier to migrate</h3>
+  </div>
+  <div class="form-row">
+    <label>Tms_Carrier _id (one or more, comma-separated)</label>
+    <input type="text" [(ngModel)]="carrierId" placeholder="e.g. 681cc0eeb67c32297f1ab87a or id1, id2, id3" [disabled]="previewLoading">
+  </div>
+  <p class="form-hint">Enter a single ObjectId or multiple IDs separated by commas to migrate several carriers at once.</p>
+  <button type="button" class="btn btn-secondary" [disabled]="previewLoading" (click)="preview()">
+    <span *ngIf="!previewLoading">Preview</span>
+    <span *ngIf="previewLoading" class="btn-loading">Loading…</span>
+  </button>
+  <p *ngIf="previewMessage" class="alert" [ngClass]="previewError ? 'alert-error' : 'alert-success'">{{ previewMessage }}</p>
+</div>
+
+<div class="form-section step-card">
+  <div class="step-header">
+    <span class="step-badge step-badge-2">Target</span>
+    <h3 class="step-title">Target environments (select one or more)</h3>
+  </div>
+  <p class="form-hint">Select one or more destination environments to copy the carrier(s) into. Same _ids will be preserved in each.</p>
+  <div class="form-row">
+    <label>Target Environments</label>
+    <div class="checkbox-list">
+      <label *ngFor="let e of environments" class="checkbox-item" [class.disabled]="e.id === sourceEnv">
+        <input type="checkbox" [value]="e.id" [checked]="selectedTargetEnvIds.includes(e.id)" (change)="toggleTargetEnv(e.id)" [disabled]="e.id === sourceEnv">
+        <span>{{ e.label }}</span>
+      </label>
+    </div>
+  </div>
+  <div class="form-row">
+    <label>DB Username (for all targets, entered by you, not stored)</label>
+    <input type="text" [(ngModel)]="targetUsername" placeholder="MongoDB username" autocomplete="off">
+  </div>
+  <div class="form-row">
+    <label>DB Password (for all targets, entered by you, not stored)</label>
+    <input type="password" [(ngModel)]="targetPassword" placeholder="MongoDB password" autocomplete="new-password">
+  </div>
+</div>
+
+<div *ngIf="resultMessage" class="alert" [ngClass]="resultError ? 'alert-error' : 'alert-success'">
+  <span [innerHTML]="resultMessage"></span>
+</div>
+<button type="button" class="btn btn-primary btn-step" [disabled]="migrationLoading" (click)="runMigration()">
+  <span *ngIf="!migrationLoading">Run Migration</span>
+  <span *ngIf="migrationLoading" class="btn-loading">Migrating…</span>
+</button>
+
+<!-- Success popup: show only when all migrations succeeded; on close reload page -->
+<div *ngIf="showSuccessPopup" class="popup-overlay" (click)="closeSuccessPopup()" role="dialog" aria-modal="true" aria-labelledby="success-popup-title">
+  <div class="popup-box" (click)="$event.stopPropagation()">
+    <h2 id="success-popup-title" class="popup-title">Success</h2>
+    <p class="popup-message">Migration completed successfully. _ids have been preserved in the destination(s).</p>
+    <button type="button" class="btn btn-primary" (click)="closeSuccessPopup()">Close</button>
+  </div>
+</div>

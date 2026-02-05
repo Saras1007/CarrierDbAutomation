@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.local
+*.log
+config/environments.json
+!config/environments.json.example
+
+# Visual Studio
+.vs/
+Backend/bin/
+Backend/obj/
+
+# Angular
+Frontend/.angular/
+Frontend/node_modules/

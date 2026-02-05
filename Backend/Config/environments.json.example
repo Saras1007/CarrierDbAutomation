@@ -1,0 +1,53 @@
+{
+  "environments": [
+    {
+      "id": "dev-az",
+      "label": "Dev Azure",
+      "connectionUrlTemplate": "mongodb+srv://<USER>:<PASSWORD>@uat-piyovi-azure.5m6ws.mongodb.net/piyovidev",
+      "databaseName": "piyovidev"
+    },
+    {
+      "id": "qa-az",
+      "label": "QA Azure",
+      "connectionUrlTemplate": "mongodb+srv://<USER>:<PASSWORD>@uat-piyovi-azure.5m6ws.mongodb.net/piyoviqa",
+      "databaseName": "piyoviqa"
+    },
+    {
+      "id": "uat-az",
+      "label": "UAT Azure",
+      "connectionUrlTemplate": "mongodb+srv://<USER>:<PASSWORD>@uat-piyovi-azure.5m6ws.mongodb.net/piyovi",
+      "databaseName": "piyovi"
+    },
+    {
+      "id": "dev-aws",
+      "label": "Dev AWS",
+      "connectionUrlTemplate": "mongodb+srv://<USER>:<PASSWORD>@development.5m6ws.mongodb.net/piyovi?connectTimeoutMS=10000",
+      "databaseName": "piyovi"
+    },
+    {
+      "id": "qa-aws",
+      "label": "QA AWS",
+      "connectionUrlTemplate": "mongodb+srv://<USER>:<PASSWORD>@development.5m6ws.mongodb.net/piyoviqa?connectTimeoutMS=10000",
+      "databaseName": "piyoviqa"
+    },
+    {
+      "id": "uat-aws",
+      "label": "UAT AWS",
+      "connectionUrlTemplate": "mongodb+srv://<USER>:<PASSWORD>@uat.5m6ws.mongodb.net/piyovi?connectTimeoutMS=10000",
+      "databaseName": "piyovi"
+    },
+    {
+      "id": "demo-aws",
+      "label": "Demo AWS",
+      "connectionUrlTemplate": "mongodb+srv://<USER>:<PASSWORD>@uat.5m6ws.mongodb.net/piyovidemo?connectTimeoutMS=10000",
+      "databaseName": "piyovidemo"
+    }
+  ],
+  "defaults": {
+    "systemCode": "generic",
+    "systemName": "generic",
+    "defaultCreatedBy": "5a9a63c78c716d51788dd99d",
+    "defaultUpdatedBy": "5a9a63c78c716d51788dd99d"
+  },
+  "_comment": "Do not store real credentials here. Use <USER> and <PASSWORD> in connectionUrlTemplate; credentials are collected from the UI per request."
+}

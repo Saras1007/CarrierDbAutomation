@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrier DB Tool | Piyovi</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <a href="#" class="brand" data-view="home">Piyovi</a>
+      <span class="header-divider">/</span>
+      <span class="header-context">Carrier DB Tool</span>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <aside class="sidebar">
+      <nav class="sidebar-nav" aria-label="Main">
+        <div class="nav-section">
+          <div class="nav-section-title">Guides</div>
+          <a href="#" class="nav-link active" data-view="home" id="nav-home">Get Started</a>
+          <a href="#" class="nav-link" data-view="create" id="nav-create">Create New</a>
+          <a href="#" class="nav-link" data-view="migrate" id="nav-migrate">Migration</a>
+        </div>
+      </nav>
+    </aside>
+
+    <main id="main-content" class="main-content">
+      <div class="container">
+        <!-- Home: Get Started -->
+        <div id="view-home" class="view active">
+          <h1>Get Started</h1>
+          <p class="subtitle">Welcome to the Carrier DB Tool. Create new carriers or migrate existing carriers between environments to manage your Piyovi shipping operations.</p>
+
+          <h2 class="content-h2">Introduction</h2>
+          <p>This tool helps you add carriers to your TMS and copy carriers between databases (e.g. dev → qa) without manual database edits.</p>
+
+          <h3 class="content-h3">Features</h3>
+          <ul class="content-list">
+            <li><strong>Create New:</strong> Add a new carrier to an environment. Fill the form and submit to insert into Tms_Carrier and Tms_CarrierServiceLevel.</li>
+            <li><strong>Migration:</strong> Copy an existing carrier from one database to another. Provide the carrier _id and source/target environments.</li>
+          </ul>
+
+          <h3 class="content-h3">Choose an operation</h3>
+          <div class="home-cards">
+            <a href="#" class="card" id="card-create" data-view="create">
+              <h2>Create New</h2>
+              <p>Add a new carrier to an environment. Fill the form and submit to insert into Tms_Carrier and Tms_CarrierServiceLevel.</p>
+            </a>
+            <a href="#" class="card" id="card-migrate" data-view="migrate">
+              <h2>Migration</h2>
+              <p>Copy an existing carrier from one database to another (e.g. dev → qa). Provide the carrier _id and source/target environments.</p>
+            </a>
+          </div>
+        </div>
+
+        <!-- Create New flow -->
+        <div id="view-create" class="view">
+          <h1>Create New</h1>
+          <p class="subtitle">Select environment, connect, then fill carrier and service level details.</p>
+
+          <div class="form-section">
+            <h3>Connection</h3>
+            <div class="form-row">
+              <label>Environment</label>
+              <select id="create-env"></select>
+            </div>
+            <div class="form-row">
+              <label>DB Username</label>
+              <input type="text" id="create-username" placeholder="MongoDB username" autocomplete="off">
+            </div>
+            <div class="form-row">
+              <label>DB Password</label>
+              <input type="password" id="create-password" placeholder="MongoDB password" autocomplete="off">
+            </div>
+            <button type="button" class="btn btn-primary mb-1" id="create-connect">Connect</button>
+            <div id="create-connect-msg"></div>
+            <p class="form-hint">Connect successfully to show the carrier form below.</p>
+          </div>
+
+          <div id="create-carrier-insertion" style="display:none">
+          <div class="form-section" id="create-companies-section">
+            <h3>Companies (optional)</h3>
+            <p class="form-hint">Select one or more companies by name. Selected company IDs are saved to Company_Ids. Leave all unchecked for no restriction.</p>
+            <div class="form-row">
+              <label>Select companies</label>
+              <div id="create-companies-list" class="checkbox-list" role="group" aria-label="Companies"></div>
+            </div>
+            <div id="create-companies-debug" class="debug-box" style="display:none;"></div>
+          </div>
+
+          <div class="form-section" id="create-special-services-section">
+            <h3>Special Services (optional)</h3>
+            <p class="form-hint">Select one or more special services by name (DisplayName). Selected SystemName values are saved to Tms_Carrier.SpecialServices.</p>
+            <div class="form-row">
+              <label>Select special services</label>
+              <div id="create-special-services-list" class="checkbox-list" role="group" aria-label="Special services"></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Carrier</h3>
+            <div class="form-row">
+              <label>Display Name *</label>
+              <input type="text" id="create-displayName" required placeholder="e.g. Bandstra Transportation Systems">
+            </div>
+            <div class="form-row">
+              <label>Description</label>
+              <input type="text" id="create-description" placeholder="Same as display name if blank">
+            </div>
+            <div class="form-row">
+              <label>SCAC (optional)</label>
+              <input type="text" id="create-scac" placeholder="e.g. BANA">
+            </div>
+            <div class="form-row">
+              <label>Website</label>
+              <input type="url" id="create-website" placeholder="https://...">
+            </div>
+            <div class="form-row">
+              <label>Logo URL</label>
+              <input type="text" id="create-logoUrl" placeholder="carrier-generic.png" value="carrier-generic.png">
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Service Levels (at least one)</h3>
+            <ul class="service-level-list" id="create-service-levels"></ul>
+            <div class="form-row mt-1">
+              <label>Add service level</label>
+              <div class="form-row-inline">
+                <input type="text" id="create-sl-name" placeholder="Display name (e.g. Standard)" class="input-inline">
+                <input type="text" id="create-sl-type" placeholder="Type (e.g. LTL)" value="LTL" class="input-inline input-narrow">
+                <label class="label-inline"><input type="checkbox" id="create-sl-default"> Default</label>
+                <button type="button" class="btn btn-secondary" id="create-sl-add">Add</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="create-result"></div>
+          <button type="button" class="btn btn-primary" id="create-submit" disabled>Create Carrier</button>
+          </div>
+        </div>
+
+        <!-- Migration flow -->
+        <div id="view-migrate" class="view">
+          <h1>Migration</h1>
+          <p class="subtitle">Copy a carrier (and its service levels) from source DB to target DB.</p>
+
+          <div class="form-section">
+            <h3>Source</h3>
+            <div class="form-row">
+              <label>Source Environment</label>
+              <select id="migrate-src-env"></select>
+            </div>
+            <div class="form-row">
+              <label>DB Username</label>
+              <input type="text" id="migrate-src-username" placeholder="MongoDB username" autocomplete="off">
+            </div>
+            <div class="form-row">
+              <label>DB Password</label>
+              <input type="password" id="migrate-src-password" placeholder="MongoDB password" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Carrier to migrate</h3>
+            <div class="form-row">
+              <label>Tms_Carrier _id (ObjectId)</label>
+              <input type="text" id="migrate-carrier-id" placeholder="e.g. 681cc0eeb67c32297f1ab87a">
+            </div>
+            <button type="button" class="btn btn-secondary mb-1" id="migrate-preview">Preview</button>
+            <div id="migrate-preview-msg"></div>
+          </div>
+
+          <div class="form-section">
+            <h3>Target (select one or more)</h3>
+            <p class="form-hint">Select one or more destination environments (e.g. dev-az, qa-az, uat-az). Same _ids will be preserved in each target.</p>
+            <div class="form-row">
+              <label>Target Environments</label>
+              <div id="migrate-tgt-envs" class="checkbox-list" role="group" aria-label="Target environments"></div>
+            </div>
+            <div class="form-row">
+              <label>DB Username (for all targets)</label>
+              <input type="text" id="migrate-tgt-username" placeholder="MongoDB username" autocomplete="off">
+            </div>
+            <div class="form-row">
+              <label>DB Password (for all targets)</label>
+              <input type="password" id="migrate-tgt-password" placeholder="MongoDB password" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-section" id="migrate-companies-section" style="display:none">
+            <h3>Companies in target (optional)</h3>
+            <p class="form-hint">Select one or more companies by name. Selected company IDs are saved to Company_Ids.</p>
+            <div class="form-row">
+              <label>Select companies</label>
+              <div id="migrate-companies-list" class="checkbox-list" role="group" aria-label="Companies"></div>
+            </div>
+          </div>
+
+          <div id="migrate-result"></div>
+          <button type="button" class="btn btn-primary" id="migrate-run">Run Migration</button>
+        </div>
+      </div>
+
+      <footer class="app-footer">
+        <h3 class="footer-heading">Need Help?</h3>
+        <p>For questions or assistance, refer to the <a href="https://docs.piyovi.io/guides/" target="_blank" rel="noopener">Piyovi Guides</a> or the <a href="https://docs.piyovi.io/" target="_blank" rel="noopener">API Reference</a>.</p>
+        <p class="footer-copy">© CloudLeap, Inc. · Piyovi</p>
+      </footer>
+    </main>
+  </div>
+  <script src="/js/app.js"></script>
+</body>
+</html>
